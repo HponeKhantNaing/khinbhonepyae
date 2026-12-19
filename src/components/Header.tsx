@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { navLinks, profile } from '../data/content'
 
 export function Header() {
@@ -21,7 +22,9 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? 'border-b border-neutral-200 bg-white/90 backdrop-blur-md' : 'bg-transparent'
+        scrolled || menuOpen
+          ? 'border-b border-neutral-200 bg-white/90 backdrop-blur-md'
+          : 'bg-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
@@ -74,29 +77,31 @@ export function Header() {
         </div>
       </div>
 
-      {menuOpen && (
-        <nav className="fixed inset-0 top-[72px] z-40 bg-white px-6 py-8 lg:hidden">
-          <div className="flex flex-col gap-6">
-            {navLinks.map((link) => (
+      {menuOpen &&
+        createPortal(
+          <nav className="fixed inset-0 top-[72px] z-40 bg-white px-6 py-8 lg:hidden">
+            <div className="flex flex-col gap-6">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-2xl font-semibold tracking-tight text-black"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
               <a
-                key={link.href}
-                href={link.href}
-                className="text-2xl font-semibold tracking-tight text-black"
+                href="#contact"
+                className="mt-4 inline-block rounded-full border border-neutral-300 px-6 py-3 text-center text-sm font-medium"
                 onClick={() => setMenuOpen(false)}
               >
-                {link.label}
+                Let&apos;s talk
               </a>
-            ))}
-            <a
-              href="#contact"
-              className="mt-4 inline-block rounded-full border border-neutral-300 px-6 py-3 text-center text-sm font-medium"
-              onClick={() => setMenuOpen(false)}
-            >
-              Let&apos;s talk
-            </a>
-          </div>
-        </nav>
-      )}
+            </div>
+          </nav>,
+          document.body,
+        )}
     </header>
   )
 }

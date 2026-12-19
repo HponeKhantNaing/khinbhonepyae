@@ -2,29 +2,20 @@ import { useState, type FormEvent } from 'react'
 import { profile } from '../data/content'
 
 export function Contact() {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'ok'>('idle')
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
-    setStatus('sending')
+    const data = new FormData(form)
+    const name = String(data.get('name') ?? '').trim()
+    const email = String(data.get('email') ?? '').trim()
+    const message = String(data.get('message') ?? '').trim()
 
-    try {
-      const response = await fetch('/__forms.html', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString(),
-      })
-
-      if (!response.ok) {
-        throw new Error('Form submission failed')
-      }
-
-      form.reset()
-      setStatus('ok')
-    } catch {
-      setStatus('error')
-    }
+    const subject = encodeURIComponent(`Portfolio message from ${name}`)
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
+    setStatus('ok')
   }
 
   return (
@@ -68,20 +59,7 @@ export function Contact() {
               </div>
             </div>
 
-            <form
-              name="contact"
-              method="POST"
-              data-netlify="true"
-              netlify-honeypot="bot-field"
-              onSubmit={handleSubmit}
-              className="space-y-4"
-            >
-              <input type="hidden" name="form-name" value="contact" />
-              <p hidden>
-                <label>
-                  Don’t fill this out: <input name="bot-field" tabIndex={-1} autoComplete="off" />
-                </label>
-              </p>
+            <form name="contact" onSubmit={handleSubmit} className="space-y-4">
               <label className="block">
                 <span className="text-sm text-neutral-500">Name</span>
                 <input
@@ -111,17 +89,13 @@ export function Contact() {
               </label>
               <button
                 type="submit"
-                disabled={status === 'sending'}
-                className="rounded-full bg-black px-8 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                className="rounded-full bg-black px-8 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
-                {status === 'sending' ? 'Sending…' : 'Send message'}
+                Send message
               </button>
               {status === 'ok' && (
-                <p className="text-sm text-neutral-600">Thank you. Your message has been sent.</p>
-              )}
-              {status === 'error' && (
                 <p className="text-sm text-neutral-600">
-                  The form could not be sent. Please email {profile.email} instead.
+                  Your email app should open with this message. You can also write to {profile.email}.
                 </p>
               )}
             </form>
